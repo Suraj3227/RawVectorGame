@@ -2,8 +2,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
-public class Mikasa : MonoBehaviour
+public class Mikasa : EquipmentBase
 {
+    public bool detachCablesOnUnequip = false;
+
+
     public float aimTimeScale = 0.2f;
     public float maxWireLength = 15f;
     public float pullSpeed = 75f;
@@ -16,8 +19,17 @@ public class Mikasa : MonoBehaviour
     public Color hitColor = new Color(1f,0.3f,1f, 0.1f);
     public Color missColor = new Color(1f,1f,1f,0.35f);
 
-    private Camera mainCamera;
-    private Rigidbody2D rb;
+    [Header("Wire Wave Animation")]
+    public int wireSegments = 20;
+    public float waveDuration = 0.35f;
+    public float waveAmplitudeRatio = 0.08f;
+    public float maxWaveAmplitude = 1.0f;
+    public float waveCycles = 1.5f;
+    public float waveSpeed = 30f;
+    public float waveDamping = 3.5f;
+
+    // private Camera mainCamera;
+    // private Rigidbody2D rb;
     private LineRenderer AimGuide;
 
     private class ActiveCables
@@ -27,6 +39,7 @@ public class Mikasa : MonoBehaviour
         public GameObject VisualObj;
         public float startlength;
         public bool grapple;
+        public float age;
     }
 
     private List<ActiveCables> Cables =new List<ActiveCables>();
@@ -35,35 +48,74 @@ public class Mikasa : MonoBehaviour
 
 
     private float defaultFixedDeltaTime;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        mainCamera = Camera.main;
-        rb = GetComponent<Rigidbody2D>();
-        AimGuide = GetComponent<LineRenderer>();
 
+    // void Start()
+    // {
+    //     mainCamera = Camera.main;
+    //     rb = GetComponent<Rigidbody2D>();
+    //     AimGuide = GetComponent<LineRenderer>();
+
+    //     AimGuide.enabled = false;
+    //     AimGuide.positionCount = 2;
+    //     AimGuide.startWidth = WireWidth;
+    //     AimGuide.endWidth = WireWidth;
+    //     SetAimGuideColor(missColor);
+
+    //     defaultFixedDeltaTime = Time.fixedDeltaTime;
+    // }
+    void Awake()
+    {
+        type = EquipmentType.Mobility;
+
+        AimGuide = GetComponent<LineRenderer>();
         AimGuide.enabled = false;
         AimGuide.positionCount = 2;
         AimGuide.startWidth = WireWidth;
         AimGuide.endWidth = WireWidth;
-        SetAimGuideColour(missColor);
+        SetAimGuideColor(missColor);
 
         defaultFixedDeltaTime = Time.fixedDeltaTime;
     }
 
-    // Update is called once per frame
+    public override void OnUnequip()
+    {
+        base.OnUnequip();
+
+        // Prevents getting trapped in aimTimeScale if the player swaps slots mid-aim
+        if (isAiming) StopAiming();
+
+        if (detachCablesOnUnequip) detachAll();
+    }
+
+    public override void OnPrimaryDown()
+    {
+        StartAiming();
+    }
+
+    public override void OnPrimaryUp()
+    {
+        if (!isAiming) return;
+        StopAiming();
+        ShootCable();
+    }
+
+    public override void OnSecondaryDown()
+    {
+        if (isAiming) StopAiming();
+    }
+
     void Update()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            StartAiming();
-        }
-        else if (isAiming && Mouse.current.leftButton.wasReleasedThisFrame)
-        {
-            StopAiming();
-            ShootCable();
-        }
-        if (isAiming)
+        // if (Mouse.current.leftButton.wasPressedThisFrame)
+        // {
+        //     StartAiming();
+        // }
+        // else if (isAiming && Mouse.current.leftButton.wasReleasedThisFrame)
+        // {
+        //     StopAiming();
+        //     ShootCable();
+        // }
+        if (isEquipped && isAiming)
         {
             Vector3 mousepos = GetMousePos();
             if (Mouse.current.rightButton.wasPressedThisFrame | (mousepos-transform.position).magnitude < 0.2f)
@@ -71,9 +123,7 @@ public class Mikasa : MonoBehaviour
                 StopAiming();
             }
             else 
-            {
-                // AimGuide.SetPosition(0, transform.position);
-                // AimGuide.SetPosition(1, mousepos);  
+            { 
                 UpdateAimGuide();
             }
         }
@@ -81,11 +131,11 @@ public class Mikasa : MonoBehaviour
         {
             foreach (var cable in Cables)
             {
-                cable.line.SetPosition(0,transform.position);
-                cable.line.SetPosition(1,cable.joint);
+                cable.age += Time.deltaTime;
+                UpdateCableWave(cable);
             }
         }
-        float speeeeeed = rb.linearVelocity.magnitude;
+        float speeeeeed = playerRb.linearVelocity.magnitude;
         if (!launchedThisFrame && speeeeeed < 0.05f)
         {
             detachAll();
@@ -94,31 +144,21 @@ public class Mikasa : MonoBehaviour
     void FixedUpdate()
     {
         launchedThisFrame = false;
-        
-        // if (Cables.Count > 0)
-        // {
-        //     foreach (var cable in Cables)
-        //     {
-        //         if (Vector2.Distance(transform.position, cable.joint) < 0.5f | Vector2.Distance(transform.position, cable.joint) > cable.startlength+0.1f)
-        //         {
-        //             TrimCable(cable);
-        //         }
-        //     }
-        // }
+
         for (int i = Cables.Count - 1; i >= 0; i--)
         {
             ActiveCables cable = Cables[i];
             float dist = Vector2.Distance(transform.position, cable.joint);
-            if (dist < 0.5f | dist > cable.startlength + 0.1f)
+            if (dist < 0.5f | dist > cable.startlength + 0.5f)
             {
                 TrimCable(cable);
             }
         }
-        if (Cables[0].grapple)
+        if (Cables.Count == 1 && Cables[0].grapple)
         {
             Vector2 rbPos = transform.position;
             Vector2 direction = (Cables[0].joint - rbPos).normalized;
-            rb.linearVelocity = direction * pullSpeed*0.2f;
+            playerRb.linearVelocity = direction * pullSpeed*0.2f;
         }
     }
     private void StartAiming()
@@ -152,7 +192,7 @@ public class Mikasa : MonoBehaviour
         {
             AimGuide.SetPosition(0,transform.position);
             AimGuide.SetPosition(1,transform.position);
-            SetAimGuideColour(missColor);
+            SetAimGuideColor(missColor);
             return;
         }
         Vector2 mousepos = GetMousePos();
@@ -168,7 +208,7 @@ public class Mikasa : MonoBehaviour
             AimGuide.SetPosition(0,origin);
             AimGuide.SetPosition(1,end2D);
         }
-        SetAimGuideColour(hasHit ? hitColor : missColor);
+        SetAimGuideColor(hasHit ? hitColor : missColor);
     }
     private void StopAiming()
     {
@@ -178,7 +218,7 @@ public class Mikasa : MonoBehaviour
         isAiming = false;
         AimGuide.enabled = false;
     }
-    private void SetAimGuideColour(Color color)
+    private void SetAimGuideColor(Color color)
     {
         AimGuide.startColor = color;
         AimGuide.endColor = color;
@@ -208,7 +248,7 @@ public class Mikasa : MonoBehaviour
             }
 
             Vector2 theVect = A+B;
-            rb.AddForce(theVect*pullSpeed);
+            playerRb.AddForce(theVect*pullSpeed);
             launchedThisFrame = true;
 
             if (Cables.Count >= maxCables)
@@ -234,6 +274,59 @@ public class Mikasa : MonoBehaviour
         mousepos.z = transform.position.z;
         return mousepos;
     }
+
+    private void UpdateCableWave(ActiveCables cable)
+    {
+        Vector3 start = transform.position;
+        Vector3 end = new Vector3(cable.joint.x, cable.joint.y, start.z);
+
+        if (waveDuration <= 0f || cable.age >= waveDuration)
+        {
+            if (cable.line.positionCount != 2)
+            {
+                cable.line.positionCount = 2;
+            }
+            cable.line.SetPosition(0, start);
+            cable.line.SetPosition(1, end);
+            return;
+        }
+
+        Vector2 start2D = start;
+        Vector2 delta = cable.joint - start2D;
+        float currentLength = delta.magnitude;
+
+        if (currentLength < 0.0001f)
+        {
+            if (cable.line.positionCount != 2)
+            {
+                cable.line.positionCount = 2;
+            }
+            cable.line.SetPosition(0, start);
+            cable.line.SetPosition(1, end);
+            return;
+        }
+
+        int segments = Mathf.Max(2, wireSegments);
+        if (cable.line.positionCount != segments)
+        {
+            cable.line.positionCount = segments;
+        }
+
+        Vector2 perp = new Vector2(-delta.y / currentLength, delta.x / currentLength);
+        float normAge = Mathf.Clamp01(cable.age / waveDuration);
+        float decay = Mathf.Exp(-waveDamping * normAge) * (1f - normAge);
+        float amplitude = Mathf.Min(cable.startlength * waveAmplitudeRatio, maxWaveAmplitude) * decay;
+
+        for (int i = 0; i < segments; i++)
+        {
+            float t = (float)i / (segments - 1);
+            float envelope = Mathf.Sin(t * Mathf.PI);
+            float wave = Mathf.Sin(t * Mathf.PI * 2f * waveCycles - cable.age * waveSpeed);
+            Vector2 point = start2D + delta * t + perp * (envelope * wave * amplitude);
+            cable.line.SetPosition(i, new Vector3(point.x, point.y, start.z));
+        }
+    }
+
     private void ConnectCable(Vector2 hookpoint,float length)
     {
         GameObject lineObj = new GameObject("Wire");
