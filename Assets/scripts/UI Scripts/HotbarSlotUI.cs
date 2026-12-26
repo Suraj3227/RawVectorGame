@@ -40,12 +40,12 @@ public class HotbarSlotUI : MonoBehaviour
     {
         if (iconImage != null)
         {
-            bool hasIcon = item != null && item.icon != null;
+            bool hasIcon = item != null && item.Icon != null;
             iconImage.enabled = hasIcon;
 
             if (hasIcon)
             {
-                iconImage.sprite = item.icon;
+                iconImage.sprite = item.Icon;
                 iconImage.preserveAspect = true;
             }
         }

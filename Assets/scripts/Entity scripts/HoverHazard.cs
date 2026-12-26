@@ -20,6 +20,9 @@ public class HoverHazard : MonoBehaviour
     [SerializeField] private float knockbackForce = 8f;
     [SerializeField] private float upwardBias = 0.3f;
 
+    [Header("Stun")]
+    [SerializeField] private float stunDuration = 1f;
+
     private Rigidbody2D rb;
     private Vector2 startPosition;
     private float elapsed;
@@ -76,9 +79,22 @@ public class HoverHazard : MonoBehaviour
         float healthBefore = health.CurrentHealth;
         health.TakeDamage(damage);
 
-        if (health.CurrentHealth < healthBefore && enableKnockback)
+        // if (health.CurrentHealth < healthBefore && enableKnockback)
+        // {
+        //     ApplyKnockback(other, health.transform);
+        // }
+        if (health.CurrentHealth < healthBefore)
         {
-            ApplyKnockback(other, health.transform);
+            if (stunDuration > 0f)
+            {
+                CharacterStun targetStun = other.GetComponentInParent<CharacterStun>();
+                targetStun?.ApplyStun(stunDuration);
+            }
+
+            if (enableKnockback)
+            {
+                ApplyKnockback(other, health.transform);
+            }
         }
     }
 

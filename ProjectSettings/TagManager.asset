@@ -11,9 +11,9 @@ TagManager:
   - GrappleSurface
   - Water
   - UI
-  - 
-  - 
-  - 
+  - enemy
+  - Playerprojectiles
+  - enemyprojectiles
   - 
   - 
   - 
@@ -40,6 +40,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: object ui
+    uniqueID: 1319290497
     locked: 0
   m_RenderingLayers:
   - Default

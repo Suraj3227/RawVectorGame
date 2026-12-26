@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8318f48d90e324279b33d5a592ad982e, type: 3}
+  m_Name: MikasaData
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  id: 001
+  itemName: Fanny
+  icon: {fileID: 0}
+  description: shoot cable and fly bruhhh
+  type: 0
+  equipmentPrefab: {fileID: 6838209805368014488, guid: 60a997382c0fa4786bacd496d56c978c, type: 3}

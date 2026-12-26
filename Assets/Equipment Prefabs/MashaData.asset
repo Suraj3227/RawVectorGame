@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8318f48d90e324279b33d5a592ad982e, type: 3}
+  m_Name: MashaData
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  id: 003
+  itemName: Masha
+  icon: {fileID: 0}
+  description: masha is thick
+  type: 2
+  isPassive: 1
+  equipmentPrefab: {fileID: 3377152395806770751, guid: 1f67c1264dfbf46c9aeb1746f1bc820c, type: 3}

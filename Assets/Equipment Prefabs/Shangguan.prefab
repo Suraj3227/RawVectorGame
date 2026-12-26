@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1534412142272408845
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2447210030798788105}
+  - component: {fileID: 8039478721326130871}
+  m_Layer: 0
+  m_Name: Shangguan
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2447210030798788105
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534412142272408845}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8039478721326130871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534412142272408845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6136ff031af466fbd53c71c8cc4b2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shangguan
+  data: {fileID: 11400000, guid: 5defb9a5d120b4cd998fc1836aaf2861, type: 2}
+  castRadius: 15
+  clampStartToCastRadius: 0
+  castRadiusVisual: {fileID: 0}
+  castRadiusSegments: 64
+  castRadiusWidth: 0.06
+  castRadiusColor: {r: 0.95, g: 0.85, b: 0.45, a: 0.35}
+  castRadiusCooldownColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.2}
+  maxStacks: 2
+  startingStacks: 2
+  stackRegenDuration: 2.5
+  minLineLength: 0.15
+  maxLineLength: 0
+  maxActiveLines: 0
+  lineLifetime: 3
+  lineWidth: 0.12
+  colliderThickness: 0.2
+  clearLinesOnDeath: 1
+  projectileLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  reflectedLayerName: Playerprojectiles
+  rotateReflectedTransform: 1
+  reflectCooldown: 0.1
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  lineExplosionDamage: 20
+  lineDamageThickness: 0.25
+  explosionRadius: 4
+  minIntersectionDamage: 25
+  maxIntersectionDamage: 40
+  explodeAllIntersections: 1
+  damageLineOncePerDetonation: 1
+  explosionVfxPrefab: {fileID: 0}
+  explosionVfxLifetime: 1
+  lineMaterial: {fileID: 2100000, guid: 3766c3421b7de4a8d9bc3ca9a49da120, type: 2}
+  lineColor: {r: 0.95, g: 0.85, b: 0.45, a: 1}
+  aimGuide: {fileID: 0}
+  aimGuideWidth: 0.06
+  aimGuideColor: {r: 1, g: 1, b: 1, a: 0.6}
+  aimIntersectColor: {r: 1, g: 0.4, b: 0.2, a: 0.85}
+  sortingOrder: 5

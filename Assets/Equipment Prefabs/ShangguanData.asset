@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8318f48d90e324279b33d5a592ad982e, type: 3}
+  m_Name: ShangguanData
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  id: 005
+  itemName: Shangguan
+  icon: {fileID: 0}
+  description: draw
+  type: 1
+  equipmentPrefab: {fileID: 8039478721326130871, guid: 73d8577132be045a0b51df4c7059a3a2, type: 3}

@@ -27,6 +27,7 @@ public class Mikasa : EquipmentBase
     public float waveCycles = 1.5f;
     public float waveSpeed = 30f;
     public float waveDamping = 3.5f;
+    public bool Stunned = false;
 
     // private Camera mainCamera;
     // private Rigidbody2D rb;
@@ -38,7 +39,7 @@ public class Mikasa : EquipmentBase
         public Vector2 joint;
         public GameObject VisualObj;
         public float startlength;
-        public bool grapple;
+        // public bool grapple;
         public float age;
     }
 
@@ -49,23 +50,8 @@ public class Mikasa : EquipmentBase
 
     private float defaultFixedDeltaTime;
 
-    // void Start()
-    // {
-    //     mainCamera = Camera.main;
-    //     rb = GetComponent<Rigidbody2D>();
-    //     AimGuide = GetComponent<LineRenderer>();
-
-    //     AimGuide.enabled = false;
-    //     AimGuide.positionCount = 2;
-    //     AimGuide.startWidth = WireWidth;
-    //     AimGuide.endWidth = WireWidth;
-    //     SetAimGuideColor(missColor);
-
-    //     defaultFixedDeltaTime = Time.fixedDeltaTime;
-    // }
     void Awake()
     {
-        type = EquipmentType.Mobility;
 
         AimGuide = GetComponent<LineRenderer>();
         AimGuide.enabled = false;
@@ -104,17 +90,23 @@ public class Mikasa : EquipmentBase
         if (isAiming) StopAiming();
     }
 
+    public bool detachCablesOnStun = true;
+
+    public override void OnStunned(float duration)
+    {
+        if (isAiming)
+        {
+            StopAiming();
+        }
+
+        if (detachCablesOnStun)
+        {
+            detachAll();
+        }
+    }
+
     void Update()
     {
-        // if (Mouse.current.leftButton.wasPressedThisFrame)
-        // {
-        //     StartAiming();
-        // }
-        // else if (isAiming && Mouse.current.leftButton.wasReleasedThisFrame)
-        // {
-        //     StopAiming();
-        //     ShootCable();
-        // }
         if (isEquipped && isAiming)
         {
             Vector3 mousepos = GetMousePos();
@@ -144,6 +136,8 @@ public class Mikasa : EquipmentBase
     void FixedUpdate()
     {
         launchedThisFrame = false;
+        if (Stunned) {return;}
+        
 
         for (int i = Cables.Count - 1; i >= 0; i--)
         {
@@ -154,12 +148,12 @@ public class Mikasa : EquipmentBase
                 TrimCable(cable);
             }
         }
-        if (Cables.Count == 1 && Cables[0].grapple)
-        {
-            Vector2 rbPos = transform.position;
-            Vector2 direction = (Cables[0].joint - rbPos).normalized;
-            playerRb.linearVelocity = direction * pullSpeed*0.2f;
-        }
+        // if (Cables.Count == 1 && Cables[0].grapple )
+        // {
+        //     Vector2 rbPos = transform.position;
+        //     Vector2 direction = (Cables[0].joint - rbPos).normalized;
+        //     playerRb.linearVelocity = direction * pullSpeed*0.2f;
+        // }
     }
     private void StartAiming()
     {
@@ -240,7 +234,7 @@ public class Mikasa : EquipmentBase
             Vector2 hookpoint = hit.point;
             Vector2 A = hookpoint-thikana;
             Vector2 B = Vector2.zero;
-            if (Cables.Count > 1)
+            if (Cables.Count > 0)
             {
                 ActiveCables previousCable = Cables[Cables.Count - 1];
                 B = previousCable.joint-thikana;
@@ -258,14 +252,6 @@ public class Mikasa : EquipmentBase
 
             float length = A.magnitude;
             ConnectCable(hookpoint,length);
-
-            if (B.magnitude > 0f)
-            {
-                foreach ( var cable in Cables)
-                {
-                    cable.grapple = false;
-                }
-            }
         }
     }
     private Vector3 GetMousePos()
@@ -332,17 +318,17 @@ public class Mikasa : EquipmentBase
         GameObject lineObj = new GameObject("Wire");
         lineObj.transform.SetParent(transform);
 
-        foreach ( var cable in Cables)
-        {
-            cable.grapple = false;
-        }
+        // foreach ( var cable in Cables)
+        // {
+        //     cable.grapple = false;
+        // }
 
         LineRenderer newLine = lineObj.AddComponent<LineRenderer>();
         newLine.positionCount = 2;
         newLine.startWidth = WireWidth;
         newLine.endWidth = WireWidth;
 
-        Cables.Add(new ActiveCables { joint = hookpoint,startlength = length, line = newLine, VisualObj = lineObj, grapple = true});
+        Cables.Add(new ActiveCables { joint = hookpoint,startlength = length, line = newLine, VisualObj = lineObj});
     }
     private void TrimCable(ActiveCables targetcable)
     {
